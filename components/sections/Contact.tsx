@@ -7,7 +7,7 @@ import { Container, Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { LinkedInIcon } from "@/components/ui/Icon";
 
-type Status = "idle" | "sending" | "success" | "error";
+type Status = "idle" | "sending" | "success" | "error" | "fallback";
 
 const channels = [
   { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
@@ -35,8 +35,17 @@ export function Contact() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(Object.fromEntries(fd.entries())),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (res.ok && data?.ok) {
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; code?: string } | null;
+      if (data?.code === "not_configured") {
+        // No email service connected: hand the message to the visitor's own email app (nothing is claimed as sent).
+        const body = `${fd.get("message") ?? ""}
+
+— ${fd.get("name") ?? ""} (${fd.get("email") ?? ""})`;
+        const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(String(fd.get("subject") ?? ""))}&body=${encodeURIComponent(body)}`;
+        setStatus("fallback");
+        setMessage("Direct sending isn't switched on yet, so I've opened your email app with your message ready. Please press send there.");
+        window.location.href = mailto;
+      } else if (res.ok && data?.ok) {
         setStatus("success");
         setMessage("Thanks — your message has been sent. I'll get back to you soon.");
         form.reset();
@@ -204,6 +213,17 @@ export function Contact() {
                 {status === "success" && (
                   <p className="flex items-start gap-2.5 font-semibold text-emerald">
                     <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {message}
+                  </p>
+                )}
+                {status === "fallback" && (
+                  <p className="flex items-start gap-2.5 font-semibold text-emerald">
+                    <Mail className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {message}{" "}
+                      <a href={`mailto:${profile.email}`} className="underline underline-offset-4">
+                        Or email {profile.email}
+                      </a>
+                    </span>
                   </p>
                 )}
                 {status === "error" && (

@@ -23,7 +23,11 @@ export const profile = {
     { name: "Malayalam", level: "Native" },
   ],
   /** Used for canonical URLs / Open Graph. Set NEXT_PUBLIC_SITE_URL in production. */
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production"
+      ? "https://abhiram-portfolio.abhiramk.workers.dev" // replace with your custom domain when you add one
+      : "http://localhost:3000"),
   seo: {
     title: "Abhiram K — Digital Marketing Specialist in Dubai | SEO, Google Ads & Meta Ads",
     description:

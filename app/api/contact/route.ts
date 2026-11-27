@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     return json(
       {
         ok: false,
+        code: "not_configured",
         error: "The contact form isn't connected to an email service yet, so your message was not sent.",
       },
       503,
