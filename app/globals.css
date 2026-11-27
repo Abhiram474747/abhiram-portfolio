@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens — palette supplied by Abhiram K
+   ------------------------------------------------------------------ */
+@theme inline {
+  --color-deep: #051f20; /* deep forest green */
+  --color-dark: #0b2b26; /* dark green */
+  --color-forest: #163832; /* forest green */
+  --color-emerald: #235347; /* emerald green */
+  --color-sage: #8eb69b; /* sage green */
+  --color-mint: #daf1de; /* mint white */
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-deep);
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--color-deep);
+  color: var(--color-mint);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-sage);
+  color: var(--color-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.on-mint :focus-visible {
+  outline-color: var(--color-emerald);
+}
+
+/* Thin scrollbars for in-page scrollers */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(142 182 155 / 0.4) transparent;
+}
+
+/* ------------------------------------------------------------------
+   Reusable surface + decoration utilities
+   ------------------------------------------------------------------ */
+@utility glass {
+  background: linear-gradient(145deg, rgb(218 241 222 / 0.07), rgb(218 241 222 / 0.02));
+  border: 1px solid rgb(142 182 155 / 0.18);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    0 1px 0 rgb(218 241 222 / 0.06) inset,
+    0 24px 60px -24px rgb(0 0 0 / 0.55);
+}
+
+@utility glass-solid {
+  background: linear-gradient(160deg, #163832 0%, #0b2b26 100%);
+  border: 1px solid rgb(142 182 155 / 0.18);
+  box-shadow:
+    0 1px 0 rgb(218 241 222 / 0.05) inset,
+    0 30px 70px -30px rgb(0 0 0 / 0.65);
+}
+
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(142 182 155 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(142 182 155 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility grid-lines-light {
+  background-image:
+    linear-gradient(to right, rgb(35 83 71 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(35 83 71 / 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #daf1de 0%, #8eb69b 55%, #daf1de 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Subtle film grain to stop big gradients banding */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------
+   Keyframes
+   ------------------------------------------------------------------ */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes float-y-slow {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(10px) rotate(1.2deg);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes sheen {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float-y-slow 9s ease-in-out infinite;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+.animate-sheen {
+  animation: sheen 6s linear infinite;
+}
